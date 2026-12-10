@@ -1,0 +1,49 @@
+{
+  "name": "bora-id-contracts",
+  "version": "1.0.0",
+  "description": "Bora.ID - Camada de identidade digital descentralizada (DID + VCs) para mobilidade urbana",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "npm run compile --silent && node app/start.js",
+    "rede": "hardhat node",
+    "carteira": "node app/server.js",
+    "test:app": "node app/test-e2e.js",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:parallel": "hardhat test --parallel",
+    "test:bail": "hardhat test --bail",
+    "test:verbose": "hardhat test --verbose",
+    "test:roles": "hardhat test test/RoleControl.test.js",
+    "test:did": "hardhat test test/DidRegistry.test.js",
+    "test:revocation": "hardhat test test/RevocationRegistry.test.js",
+    "test:subsidies": "hardhat test test/SubsidyManager.test.js",
+    "test:credentials": "hardhat test test/Credentials.test.js",
+    "test:integration": "hardhat test test/Integration.test.js",
+    "test:perf": "hardhat test test/Performance.test.js",
+    "test:unit": "hardhat test test/RoleControl.test.js test/DidRegistry.test.js test/RevocationRegistry.test.js test/SubsidyManager.test.js test/Credentials.test.js",
+    "test:seguranca": "hardhat test --grep \"nao pode|sem permissao|apenas o controller|nao e admin|barrada|definitiva|fora do limite|ja existe|inexistente\"",
+    "test:privacidade": "hardhat test --grep \"PII|esquecimento|direito\"",
+    "test:fluxos": "hardhat test --grep \"Fluxo [0-9]\"",
+    "test:rf": "hardhat test --grep \"\\(RF\"",
+    "test:rnf": "hardhat test --grep \"\\(RNF\"",
+    "demo": "hardhat run scripts/demo.js",
+    "dashboard": "hardhat run scripts/indexer.js",
+    "benchmark": "hardhat run scripts/benchmark.js",
+    "gas": "cross-env REPORT_GAS=true hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js",
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.4.2",
+    "hardhat": "^2.22.17",
+    "solc": "^0.8.24"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0",
+    "ethers": "^6.17.0",
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4"
+  }
+}

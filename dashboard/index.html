@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bora.ID · Painel Operacional</title>
+<style>
+  :root{
+    --bg:#091316; --bg2:#0c1b1f; --panel:#0f2327; --panel2:#0d1f22;
+    --line:#1b343a; --line2:#234850;
+    --ink:#e7f2f0; --muted:#7f9b9a; --muted2:#5e7a79;
+    --teal:#2dd4bf; --teal-d:#127a72;
+    --acai:#9a7bff; --acai-d:#5a44a8;
+    --amber:#f5a524; --red:#f4566b; --green:#3fd9a0;
+    --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(45,212,191,.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(154,123,255,.05), transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:var(--font); line-height:1.5;
+    -webkit-font-smoothing:antialiased; padding:0 0 60px;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 22px}
+
+  /* ── top console bar ── */
+  header.console{
+    position:sticky; top:0; z-index:10;
+    background:linear-gradient(180deg, rgba(9,19,22,.96), rgba(9,19,22,.82));
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .console-inner{max-width:1180px; margin:0 auto; padding:16px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:13px}
+  .glyph{width:38px;height:38px;border-radius:11px;flex:none;
+    background:linear-gradient(145deg,var(--teal),var(--teal-d));
+    display:grid;place-items:center; box-shadow:0 0 0 1px rgba(45,212,191,.25), 0 8px 24px -10px rgba(45,212,191,.6)}
+  .glyph svg{width:22px;height:22px}
+  .brand h1{font-size:17px;margin:0;letter-spacing:.2px;font-weight:650}
+  .brand p{margin:0;font-size:12px;color:var(--muted);letter-spacing:.3px}
+  .meta{margin-left:auto; display:flex; gap:22px; align-items:center; font-family:var(--mono); font-size:11.5px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .live{display:inline-flex;align-items:center;gap:7px;color:var(--teal)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(45,212,191,.6);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)}70%{box-shadow:0 0 0 9px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+
+  /* ── pipeline strip ── */
+  .pipeline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin:22px 0 6px; padding:13px 16px;border:1px dashed var(--line2);border-radius:13px;
+    background:linear-gradient(180deg, rgba(15,35,39,.5), rgba(13,31,34,.2)); font-size:13px;color:var(--muted)}
+  .pipeline .pill{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap}
+  .pipeline .arrow{color:var(--teal-d)}
+  .pipeline .rf{color:var(--teal);font-family:var(--mono);font-size:11px}
+
+  /* ── section heads ── */
+  .sec{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:13px}
+  .sec-head h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:650}
+  .sec-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .src{font-family:var(--mono);font-size:10.5px;color:var(--muted2)}
+  .src .rf{color:var(--teal)}
+
+  /* ── KPI grid ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+  .kpi{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:15px;padding:16px 17px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal);opacity:.8}
+  .kpi.acai::before{background:var(--acai)} .kpi.amber::before{background:var(--amber)} .kpi.red::before{background:var(--red)}
+  .kpi .label{font-size:11.5px;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+  .kpi .num{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.5px;margin-top:8px;
+    font-variant-numeric:tabular-nums;color:var(--ink)}
+  .kpi .sub{font-size:11px;color:var(--muted2);margin-top:3px;font-family:var(--mono)}
+  .kpi .num small{font-size:15px;color:var(--muted);font-weight:500}
+
+  /* ── two-col ── */
+  .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px 19px}
+  .card h3{margin:0 0 3px;font-size:14px;font-weight:620}
+  .card .cap{font-size:11.5px;color:var(--muted);margin:0 0 16px}
+
+  /* ── bar chart ── */
+  .barrow{display:grid;grid-template-columns:78px 1fr 52px;align-items:center;gap:11px;margin:11px 0}
+  .barrow .bl{font-size:12.5px;color:var(--muted)}
+  .bar{height:11px;border-radius:6px;background:var(--bg2);overflow:hidden;position:relative;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;border-radius:6px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .bar.teal > i{background:linear-gradient(90deg,var(--teal-d),var(--teal))}
+  .bar.acai > i{background:linear-gradient(90deg,var(--acai-d),var(--acai))}
+  .barrow .bv{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* ── donut ── */
+  .donut-wrap{display:flex;align-items:center;gap:20px}
+  .donut{position:relative;width:150px;height:150px;flex:none}
+  .donut .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut .center .big{font-family:var(--mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+  .donut .center .lbl{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+  .leg{display:flex;flex-direction:column;gap:11px;font-size:13px}
+  .leg .it{display:flex;align-items:center;gap:9px}
+  .leg .sw{width:11px;height:11px;border-radius:3px;flex:none}
+  .leg .it b{font-family:var(--mono);margin-left:auto;font-variant-numeric:tabular-nums}
+  .leg .it span{color:var(--muted)}
+
+  /* ── total + repasse ── */
+  .repasse-total{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .repasse-total .v{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums}
+  .repasse-total .t{font-size:12px;color:var(--muted)}
+
+  /* ── table ── */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);
+    font-weight:600;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  .modal-chip{font-family:var(--mono);font-size:11px;color:var(--teal);background:rgba(45,212,191,.08);
+    border:1px solid rgba(45,212,191,.25);border-radius:6px;padding:2px 8px}
+
+  /* ── pendentes callout ── */
+  .callout{display:flex;gap:13px;align-items:flex-start;background:rgba(245,165,36,.07);
+    border:1px solid rgba(245,165,36,.28);border-radius:13px;padding:14px 16px;margin-top:14px}
+  .callout .ic{color:var(--amber);flex:none;margin-top:1px}
+  .callout .t{font-size:13px}
+  .callout .t b{color:var(--amber)}
+  .callout ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+
+  /* ── audit ── */
+  .audit{display:flex;flex-direction:column;gap:0}
+  .audit .row{display:flex;gap:13px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .audit .row:last-child{border-bottom:none}
+  .chip{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;
+    border-radius:6px;padding:3px 9px;flex:none}
+  .chip.fraude{color:var(--red);background:rgba(244,86,107,.1);border:1px solid rgba(244,86,107,.3)}
+  .chip.emissor{color:var(--teal);background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25)}
+  .audit .dt{font-size:13px;color:var(--ink)}
+  .audit .ts{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted2)}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted2);line-height:1.7}
+  footer code{font-family:var(--mono);color:var(--muted);background:var(--panel);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+
+  .empty{margin:60px auto;max-width:560px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px}
+  .empty h2{margin:0 0 8px} .empty code{display:block;font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:14px;color:var(--teal)}
+
+  @media (max-width:860px){
+    .kpis{grid-template-columns:repeat(2,1fr)} .cols{grid-template-columns:1fr}
+    .meta{width:100%;margin-left:0;justify-content:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){ .bar > i{transition:none} .dot{animation:none} }
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="console">
+  <div class="console-inner">
+    <div class="brand">
+      <div class="glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 17c2.5-3 6-4 9-4s6.5 1 9 4" stroke="#06201d" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7" r="3" fill="#06201d"/></svg>
+      </div>
+      <div>
+        <h1>Bora.ID · Painel Operacional</h1>
+        <p>Identidade de mobilidade urbana — Belém / Pará</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="live"><span class="dot"></span>indexando</span>
+      <span>rede&nbsp;<b id="m-net">—</b></span>
+      <span>atualizado&nbsp;<b id="m-time">—</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<script src="./data.js"></script>
+<script>
+(function(){
+  const D = window.BORA_DASHBOARD;
+  const app = document.getElementById("app");
+  if(!D){
+    app.innerHTML = `<div class="empty"><h2>Sem dados ainda</h2>
+      <p style="color:var(--muted)">Gere os indicadores executando o indexador, que lê os eventos on-chain e cria <code style="font-family:var(--mono)">dashboard/data.js</code>.</p>
+      <code>npx hardhat run scripts/indexer.js</code></div>`;
+    return;
+  }
+
+  const brl = c => "R$ " + (Number(c)/100).toFixed(2).replace(".",",");
+  const fmt = n => Number(n).toLocaleString("pt-BR");
+  const esc = s => String(s).replace(/[&<>]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+
+  document.getElementById("m-net").textContent = D.network;
+  document.getElementById("m-time").textContent = new Date(D.generatedAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+  const k = D.kpis;
+
+  // ── pipeline + KPIs ──
+  let html = `
+  <div class="pipeline">
+    <span class="pill">eventos on-chain</span><span class="arrow">→</span>
+    <span class="pill">indexador <span class="rf">RF10</span></span><span class="arrow">→</span>
+    <span class="pill">este painel <span class="rf">RF14</span></span>
+    <span style="margin-left:8px">Cada bloco abaixo é alimentado por um evento dos contratos — sem PII, só hashes e contadores.</span>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><h2>Indicadores principais</h2><div class="rule"></div>
+      <span class="src">fonte: eventos de todos os contratos · <span class="rf">RF10</span></span></div>
+    <div class="kpis">
+      ${kpi("Emissores ativos","IssuerRegistered", fmt(k.emissores), "operadoras credenciadas")}
+      ${kpi("DIDs registrados","DidCreated", fmt(k.dids), "carteiras de passageiros")}
+      ${kpi("Credenciais emitidas","IndexReserved", fmt(k.credenciaisEmitidas), `${fmt(k.esquemas)} esquemas · ${fmt(k.credDefs)} CredDefs`)}
+      ${kpi("Validações de embarque","ValidationRecorded", fmt(k.validacoes), "elegíveis a subsídio")}
+      ${kpi("Total repassado","Settled", brl(k.totalLiquidado), `${fmt(k.liquidacoes)} liquidações`, "amber")}
+      ${kpi("Credenciais válidas","StatusChanged", fmt(k.credenciaisValidas), `de ${fmt(k.credenciaisEmitidas)} emitidas`, "")}
+      ${kpi("Revogadas / suspensas","StatusChanged", `${fmt(k.credenciaisRevogadas)} <small>/ ${fmt(k.credenciaisSuspensas)}</small>`, "bloqueiam embarque", "red")}
+      ${kpi("Mapeamentos legados","MappingCreated", fmt(k.mapeamentosLegado), "cartões migrados", "acai")}
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><h2>Operação por modal e status</h2><div class="rule"></div></div>
+    <div class="cols">
+      <div class="card">
+        <h3>Validações por modal</h3>
+        <p class="cap">Quantas validações elegíveis cada modo de transporte registrou.
+          <span class="src">fonte: <b>ValidationRecorded.mode</b> · <span class="rf">RF13/RF15</span></span></p>
+        <div id="modes"></div>
+      </div>
+      <div class="card">
+        <h3>Status das credenciais</h3>
+        <p class="cap">Distribuição do bitmap StatusList2021.
+          <span class="src">fonte: <b>StatusChanged</b> · <span class="rf">RF03/RF08</span></span></p>
+        <div class="donut-wrap">
+          <div class="donut" id="donut"></div>
+          <div class="leg" id="legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><h2>Rateio de subsídios</h2><div class="rule"></div>
+      <span class="src">fonte: <b>Settled(programId, operatorDidHash, mode, count, amount)</b> · <span class="rf">RF09/RF15</span></span></div>
+    <div class="card">
+      <div class="repasse-total"><span class="v">${brl(k.totalLiquidado)}</span><span class="t">repassado no período · disparado off-chain (PIX/TED) a partir dos eventos</span></div>
+      <div id="kinds" style="display:flex;gap:12px;margin-bottom:16px"></div>
+      <div id="ops" style="margin-bottom:18px"></div>
+      <table>
+        <thead><tr><th>Programa</th><th>Operadora</th><th>Modal</th><th style="text-align:right">Validações</th><th style="text-align:right">Valor</th></tr></thead>
+        <tbody id="settle-rows"></tbody>
+      </table>
+      ${D.pendentes && D.pendentes.length ? `
+      <div class="callout"><div class="ic">⚠</div><div class="t">
+        <b>Pendente de liquidação</b> — validações registradas que ainda não foram repassadas (o <code style="font-family:var(--mono)">settle()</code> só liquida o delta):
+        <ul>${D.pendentes.map(p=>`<li>${esc(p.programa)} · ${esc(p.operadora)} · ${esc(p.modal)}: <b style="color:var(--ink)">${fmt(p.validacoes)}</b> validações</li>`).join("")}</ul>
+      </div></div>`:""}
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><h2>Trilha de auditoria</h2><div class="rule"></div>
+      <span class="src">fonte: <b>AuditEvent(category, refHash, detail)</b> · <span class="rf">RNF11</span></span></div>
+    <div class="card"><div class="audit" id="audit"></div></div>
+  </div>
+
+  <footer>
+    Painel gerado pelo indexador <code>scripts/indexer.js</code>, que lê os eventos emitidos pelos 10 contratos e os agrega em indicadores (RF10) apresentados como relatório (RF14).
+    Tudo o que aparece aqui deriva de <b>hashes, DIDs, contadores e status</b> — nenhum dado pessoal é lido ou exibido (RNF02/RNF12).
+    Para atualizar: <code>npx hardhat run scripts/indexer.js</code> e recarregue esta página.
+  </footer>`;
+
+  app.innerHTML = html;
+
+  function kpi(label, ev, num, sub, cls=""){
+    return `<div class="kpi ${cls}"><div class="label">${esc(label)}</div>
+      <div class="num">${num}</div><div class="sub">${esc(sub)}</div></div>`;
+  }
+
+  // ── modal bars ──
+  const maxMode = Math.max(...D.validationsByMode.map(x=>x.value),1);
+  document.getElementById("modes").innerHTML = D.validationsByMode.map(m=>`
+    <div class="barrow"><div class="bl">${esc(m.label)}</div>
+      <div class="bar teal"><i data-w="${(m.value/maxMode*100).toFixed(1)}"></i></div>
+      <div class="bv">${fmt(m.value)}</div></div>`).join("");
+
+  // ── kind breakdown (gratuidade x meia) ──
+  if (D.settlementByKind && D.settlementByKind.length) {
+    document.getElementById("kinds").innerHTML = D.settlementByKind.map(s=>`
+      <div style="flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px 14px">
+        <div style="font-size:12px;color:var(--muted)">${esc(s.tipo)}</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--ink);margin-top:4px">${brl(s.valor)}</div>
+      </div>`).join("");
+  }
+
+  // ── operator repasse bars ──
+  const maxOp = Math.max(...D.settlementByOperator.map(x=>x.valor),1);
+  document.getElementById("ops").innerHTML = D.settlementByOperator.map(o=>`
+    <div class="barrow" style="grid-template-columns:150px 1fr 92px">
+      <div class="bl">${esc(o.operadora)}</div>
+      <div class="bar acai"><i data-w="${(o.valor/maxOp*100).toFixed(1)}"></i></div>
+      <div class="bv">${brl(o.valor)}</div></div>`).join("");
+
+  // ── settlement table ──
+  document.getElementById("settle-rows").innerHTML = D.settlementRows.map(r=>`
+    <tr><td>${esc(r.programa)}</td><td>${esc(r.operadora)}</td>
+      <td><span class="modal-chip">${esc(r.modal)}</span></td>
+      <td class="num">${fmt(r.validacoes)}</td><td class="num">${brl(r.valor)}</td></tr>`).join("");
+
+  // ── donut (status) ──
+  const sd = D.statusDistribution;
+  const segs = [
+    {lbl:"Válidas", v:sd.VALID, c:"var(--green)"},
+    {lbl:"Suspensas", v:sd.SUSPENDED, c:"var(--amber)"},
+    {lbl:"Revogadas", v:sd.REVOKED, c:"var(--red)"},
+  ];
+  const total = segs.reduce((a,s)=>a+s.v,0)||1;
+  const R=64, C=2*Math.PI*R; let off=0;
+  const circles = segs.filter(s=>s.v>0).map(s=>{
+    const len = s.v/total*C;
+    const el = `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${s.c}" stroke-width="16"
+      stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
+      transform="rotate(-90 75 75)" stroke-linecap="butt"/>`;
+    off += len; return el;
+  }).join("");
+  document.getElementById("donut").innerHTML = `
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <circle r="${R}" cx="75" cy="75" fill="none" stroke="var(--bg2)" stroke-width="16"/>
+      ${circles}
+    </svg>
+    <div class="center"><div><div class="big">${fmt(total)}</div><div class="lbl">credenciais</div></div></div>`;
+  document.getElementById("legend").innerHTML = segs.map(s=>`
+    <div class="it"><span class="sw" style="background:${s.c}"></span><span>${s.lbl}</span><b>${fmt(s.v)}</b></div>`).join("");
+
+  // ── audit ──
+  document.getElementById("audit").innerHTML = D.auditRows.map(a=>{
+    const cls = a.categoria==="FRAUDE"?"fraude":"emissor";
+    const t = a.timestamp ? new Date(a.timestamp*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+    return `<div class="row"><span class="chip ${cls}">${esc(a.categoria)}</span>
+      <span class="dt">${esc(a.detalhe)}</span><span class="ts">${t}</span></div>`;
+  }).join("");
+
+  // animate bars after layout
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll(".bar > i").forEach(i=>{ i.style.width = i.dataset.w + "%"; });
+  }));
+})();
+</script>
+</body>
+</html>

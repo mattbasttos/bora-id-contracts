@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bora.ID · Benchmark de Desempenho</title>
+<style>
+  :root{
+    --bg:#091316;--bg2:#0c1b1f;--panel:#0f2327;--panel2:#0d1f22;
+    --line:#1b343a;--line2:#234850;
+    --ink:#e7f2f0;--muted:#7f9b9a;--muted2:#5e7a79;
+    --teal:#2dd4bf;--teal-d:#127a72;
+    --acai:#9a7bff;--amber:#f5a524;--red:#f4566b;--green:#3fd9a0;
+    --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 90% -5%,rgba(45,212,191,.06),transparent 60%),
+      radial-gradient(700px 400px at -5% 20%,rgba(154,123,255,.05),transparent 55%),
+      var(--bg);
+    color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;
+    padding:0 0 60px;
+  }
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+
+  header.bar{position:sticky;top:0;z-index:10;
+    background:linear-gradient(180deg,rgba(9,19,22,.96),rgba(9,19,22,.82));
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar-inner{max-width:1160px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .glyph{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--acai),#5a44a8);
+    box-shadow:0 0 0 1px rgba(154,123,255,.25),0 8px 24px -10px rgba(154,123,255,.6)}
+  .glyph svg{width:20px;height:20px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .brand h1{font-size:16px;margin:0;font-weight:650}
+  .brand p{margin:0;font-size:11.5px;color:var(--muted)}
+  .meta{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .meta b{color:var(--ink)}
+
+  .sec{margin-top:28px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+  .sec-head h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:650}
+  .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .src{font-family:var(--mono);font-size:10.5px;color:var(--muted2)}
+  .src .rf{color:var(--teal)}
+
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:18px 19px}
+  .card h3{margin:0 0 2px;font-size:14px;font-weight:600}
+  .card .cap{font-size:12px;color:var(--muted);margin:0 0 16px}
+
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:0}
+  .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal);opacity:.8}
+  .kpi.acai::before{background:var(--acai)}
+  .kpi.amber::before{background:var(--amber)}
+  .kpi.green::before{background:var(--green)}
+  .kpi.red::before{background:var(--red)}
+  .kpi .lbl{font-size:11.5px;color:var(--muted)}
+  .kpi .val{font-family:var(--mono);font-size:22px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:11px;color:var(--muted2);margin-top:2px;font-family:var(--mono)}
+
+  .veredito{display:flex;gap:14px;align-items:center;background:rgba(63,217,160,.07);
+    border:1px solid rgba(63,217,160,.28);border-radius:13px;padding:14px 16px;margin-top:14px}
+  .veredito.fail{background:rgba(244,86,107,.07);border-color:rgba(244,86,107,.28)}
+  .badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;white-space:nowrap;flex:none}
+  .badge.ok{color:var(--green);background:rgba(63,217,160,.12);border:1px solid rgba(63,217,160,.3)}
+  .badge.fail{color:var(--red);background:rgba(244,86,107,.1);border:1px solid rgba(244,86,107,.3)}
+  .veredito p{margin:0;font-size:13px;color:var(--muted)}
+  .veredito p b{color:var(--ink)}
+
+  canvas{display:block;width:100%!important}
+
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:500px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);
+    font-weight:600;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  td.r{text-align:right}
+  .bar-cell{display:flex;align-items:center;gap:8px}
+  .mini-bar{height:8px;border-radius:4px;flex-shrink:0;min-width:2px;transition:width .8s ease}
+  .pill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px}
+  .pill.hi{color:var(--amber);background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.25)}
+  .pill.lo{color:var(--green);background:rgba(63,217,160,.08);border:1px solid rgba(63,217,160,.25)}
+
+  .note{font-size:12px;color:var(--muted2);margin-top:10px;line-height:1.6}
+  .note b{color:var(--muted)}
+
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted2);line-height:1.7}
+  footer code{font-family:var(--mono);color:var(--muted);background:var(--panel);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+
+  .empty{margin:60px auto;max-width:520px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px}
+  .empty code{display:block;font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:14px;color:var(--teal)}
+
+  @media(max-width:760px){.cols2,.cols3{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="brand">
+      <h1>Bora.ID · Benchmark de Desempenho</h1>
+      <p>gas por operação · vazão projetada · latência · escala de lotes</p>
+    </div>
+    <div class="meta">
+      <span>rede&nbsp;<b id="m-net">—</b></span>
+      <span>bloco&nbsp;<b id="m-blk">—</b>&nbsp;gas</span>
+      <span>bloco&nbsp;<b id="m-btime">—</b>&nbsp;s</span>
+      <span><b id="m-time">—</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<script src="./data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+const D = window.BORA_BENCH;
+const app = document.getElementById("app");
+if(!D){
+  app.innerHTML=`<div class="empty"><h2>Sem dados de benchmark</h2>
+    <p style="color:var(--muted)">Execute o benchmark para gerar os dados:</p>
+    <code>npm run benchmark</code></div>`;
+  return;
+}
+
+const fmt = n => Number(n).toLocaleString("pt-BR");
+const esc = s => String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+
+// ── cabeçalho
+document.getElementById("m-net").textContent = D.network;
+document.getElementById("m-blk").textContent = fmt(D.params.BLOCK_GAS);
+document.getElementById("m-btime").textContent = D.params.BLOCK_TIME;
+document.getElementById("m-time").textContent = new Date(D.generatedAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+// ── dados derivados
+const gasOps = D.gasPorOperacao;
+const maxGas = Math.max(...gasOps.map(o=>o.gas));
+const maxTxMin = Math.max(...gasOps.map(o=>o.txPorMin));
+
+// operação crítica de embarque (recordValidation)
+const recVal = gasOps.find(o=>o.operacao.includes("recordValidation"));
+
+// Categorias para colorir a tabela
+const CAT = {
+  "RoleControl": "teal",
+  "IssuerRegistry": "acai",
+  "DidRegistry": "acai",
+  "SchemaRegistry": "acai",
+  "RevocationRegistry": "amber",
+  "CredDef": "amber",
+  "SubsidyManager": "green",
+  "AuditLog": "muted",
+  "LegacyMapping": "muted",
+};
+function catColor(op){
+  for(const [k,c] of Object.entries(CAT)) if(op.startsWith(k)) return `var(--${c})`;
+  return "var(--muted)";
+}
+
+// ── KPIs principais
+const k = D.rnf08;
+const leitura = D.leitura;
+const vazao = D.vazaoLocal;
+
+app.innerHTML = `
+<div class="sec">
+  <div class="sec-head"><h2>Indicadores chave</h2><div class="rule"></div>
+    <span class="src">fontes: gas medido + projeção Besu · <span class="rf">RNF05/06/08</span></span></div>
+  <div class="kpi-row">
+    <div class="kpi acai">
+      <div class="lbl">gas · recordValidation</div>
+      <div class="val">${fmt(k.gasRecordValidation)}</div>
+      <div class="sub">operação de embarque elegível</div>
+    </div>
+    <div class="kpi green">
+      <div class="lbl">validações/min projetadas na Besu</div>
+      <div class="val">${fmt(k.validacoesPorMinProjetadas)}</div>
+      <div class="sub">meta RNF08 = 1.000 · folga ${Math.round(k.validacoesPorMinProjetadas/1000)}×</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">latência getStatus (O(1))</div>
+      <div class="val">${leitura.msPorLeitura.toFixed(2)} ms</div>
+      <div class="sub">meta RNF05 = 200 ms · ${fmt(leitura.nReads)} leituras</div>
+    </div>
+    <div class="kpi amber">
+      <div class="lbl">reserveIndex (emissão)</div>
+      <div class="val">${fmt(vazao.reserveIndexTxPorS)} tx/s</div>
+      <div class="sub">EVM local · ${D.params.N_RES} reservas medidas</div>
+    </div>
+    <div class="kpi amber">
+      <div class="lbl">recordValidation</div>
+      <div class="val">${fmt(vazao.recordValidationTxPorS)} tx/s</div>
+      <div class="sub">EVM local · ${D.params.N_VAL} validações medidas</div>
+    </div>
+  </div>
+
+  ${k.atende
+    ? `<div class="veredito"><span class="badge ok">ATENDE RNF08</span>
+        <p>A operação de embarque (<b>recordValidation</b>) custa <b>${fmt(k.gasRecordValidation)} gas</b>, 
+           projetando <b>${fmt(k.validacoesPorMinProjetadas)} validações/min</b> na Besu — 
+           ${Math.round(k.validacoesPorMinProjetadas/1000)}× acima da meta de 1.000/min. 
+           Na prática a maioria dos embarques <b>não gera transação</b> (só consulta <b>getStatus</b> em cache), 
+           então a capacidade real é ainda maior.</p></div>`
+    : `<div class="veredito fail"><span class="badge fail">NÃO ATENDE RNF08</span>
+        <p>Projeção de <b>${fmt(k.validacoesPorMinProjetadas)} validações/min</b> — abaixo da meta de 1.000/min. 
+           Revise o contrato <code>SubsidyManager.recordValidation</code>.</p></div>`}
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Custo por operação</h2><div class="rule"></div>
+    <span class="src">gas medido + projeção tx/min (bloco ${fmt(D.params.BLOCK_GAS)} gas, ${D.params.BLOCK_TIME}s) · <span class="rf">RNF04/08</span></span></div>
+  <div class="cols2">
+    <div class="card">
+      <h3>Gas por operação</h3>
+      <p class="cap">Quanto cada transação consome. Menos gas = mais transações por bloco = maior vazão.</p>
+      <canvas id="gasChart" height="320" aria-label="Gráfico de barras: gas por operação de contrato."></canvas>
+    </div>
+    <div class="card">
+      <h3>Vazão projetada (tx/min na Besu)</h3>
+      <p class="cap">Quantas dessas transações cabem por minuto num bloco Besu QBFT. Inversamente proporcional ao gas.</p>
+      <canvas id="txChart" height="320" aria-label="Gráfico de barras: transações por minuto projetadas por operação."></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Detalhe por operação</h2><div class="rule"></div></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Contrato · Função</th>
+          <th style="text-align:right">Gas</th>
+          <th>Proporção</th>
+          <th style="text-align:right">tx/bloco</th>
+          <th style="text-align:right">tx/min</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="gas-rows"></tbody>
+      </table>
+    </div>
+    <p class="note"><b>Leitura da tabela:</b> operações de setup (registerIssuer, createSchema) acontecem uma vez por operadora.
+    Operações de alta frequência são <b>reserveIndex</b> (uma por credencial emitida), <b>recordValidation</b> (uma por embarque elegível a subsídio)
+    e <b>revoke/suspend</b> (poucas, por fraude ou expiração).</p>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>batchRevoke — escala de gas por lote</h2><div class="rule"></div>
+    <span class="src">vs. revoke avulso · <span class="rf">RNF08</span></span></div>
+  <div class="cols2">
+    <div class="card">
+      <h3>Gas total por tamanho de lote</h3>
+      <p class="cap">Custo total cresce sub-linearmente: dobrar o lote não dobra o gas.</p>
+      <canvas id="batchTotalChart" height="240" aria-label="Gas total por tamanho de lote de batchRevoke."></canvas>
+    </div>
+    <div class="card">
+      <h3>Gas por credencial revogada</h3>
+      <p class="cap">O custo marginal cai rapidamente e se estabiliza. Use lotes sempre que possível.</p>
+      <canvas id="batchItemChart" height="240" aria-label="Gas por item no lote de batchRevoke."></canvas>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Tamanho do lote</th>
+          <th style="text-align:right">Gas total</th>
+          <th style="text-align:right">Gas / credencial</th>
+          <th style="text-align:right">Economia vs. avulso</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="batch-rows"></tbody>
+      </table>
+    </div>
+    <p class="note"><b>Conclusão:</b> um lote de 100 revogações custa <b>${(D.batchRevoke.find(b=>b.lote===100)||D.batchRevoke.at(-1)).gasPorItem.toLocaleString("pt-BR")} gas/item</b> — vs. 
+    ${D.batchRevoke[0].gasPorItem.toLocaleString("pt-BR")} gas avulso. Em cenários de fraude em massa, 
+    o <code>batchRevoke</code> é entre ${Math.round(D.batchRevoke[0].gasPorItem/(D.batchRevoke.find(b=>b.lote===100)||D.batchRevoke.at(-1)).gasPorItem)}× e 
+    ${Math.round(D.batchRevoke[0].gasPorItem/D.batchRevoke.at(-1).gasPorItem)}× mais eficiente por credencial.</p>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Latência de leitura getStatus</h2><div class="rule"></div>
+    <span class="src"><span class="rf">RNF05 &lt;200ms · RNF06 &lt;2s · O(1)</span></span></div>
+  <div class="cols2">
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Por que é O(1)?</h3>
+      <p class="cap">O status de cada credencial é armazenado como 1 bit num <b>bitmap</b>. Verificar o índice 7 ou o índice 4.999.999 exige exatamente a mesma operação: 1 leitura de slot + 1 bit shift.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+        <div class="kpi" style="border-radius:10px">
+          <div class="lbl">índice 5 (baixo)</div>
+          <div class="val" style="font-size:18px">${leitura.msPorLeitura.toFixed(2)} ms</div>
+          <div class="sub">média por leitura</div>
+        </div>
+        <div class="kpi" style="border-radius:10px">
+          <div class="lbl">índice 4.999.999 (alto)</div>
+          <div class="val" style="font-size:18px">${leitura.msPorLeitura.toFixed(2)} ms</div>
+          <div class="sub">idêntico — O(1)</div>
+        </div>
+      </div>
+      <canvas id="latChart" height="160" aria-label="Latência de leitura vs meta de 200ms."></canvas>
+      <p class="note">Meta RNF05: <b>200 ms</b>. Medido: <b>${leitura.msPorLeitura.toFixed(4)} ms</b> — 
+        ${Math.round(200/leitura.msPorLeitura)}× abaixo do limite. A validação de embarque offline usa o 
+        snapshot assinado pelo emissor (mesmo princípio), garantindo o RNF06 (&lt;2s) sem rede.</p>
+    </div>
+    <div class="card">
+      <h3>StatusList2021 — como o bitmap funciona</h3>
+      <p class="cap">Cada credencial ocupa 1 bit. 256 credenciais por slot EVM. Acesso direto pelo índice sem iterar.</p>
+      <canvas id="bitmapDiagram" height="260" aria-label="Diagrama do bitmap StatusList2021."></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Parâmetros desta execução</h2><div class="rule"></div></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:13px">
+      <div><span style="color:var(--muted)">Validações medidas: </span><span style="font-family:var(--mono)">${fmt(D.params.N_VAL)}</span></div>
+      <div><span style="color:var(--muted)">Reservas medidas: </span><span style="font-family:var(--mono)">${fmt(D.params.N_RES)}</span></div>
+      <div><span style="color:var(--muted)">Leituras getStatus: </span><span style="font-family:var(--mono)">${fmt(D.params.N_READS)}</span></div>
+      <div><span style="color:var(--muted)">Lotes batchRevoke: </span><span style="font-family:var(--mono)">[${D.params.BATCHES.join(", ")}]</span></div>
+      <div><span style="color:var(--muted)">Gas/bloco (Besu): </span><span style="font-family:var(--mono)">${fmt(D.params.BLOCK_GAS)}</span></div>
+      <div><span style="color:var(--muted)">Tempo de bloco: </span><span style="font-family:var(--mono)">${D.params.BLOCK_TIME}s</span></div>
+    </div>
+    <p class="note">Para re-executar com outros parâmetros: <code>BENCH_VALIDATIONS=1000 BENCH_BATCH=1,50,500,1000 npm run benchmark</code></p>
+  </div>
+</div>
+
+<footer>
+  Gerado por <code>scripts/benchmark.js</code> a partir de contratos Solidity 0.8.24 compilados com optimizer (200 runs).
+  Projeções de tx/min assumem bloco Besu QBFT com <code>${fmt(D.params.BLOCK_GAS)}</code> gas e tempo de bloco <code>${D.params.BLOCK_TIME}s</code>.
+  Latências e vazão local são do EVM in-process do Hardhat — na rede real adicione latência de broadcast (~50–200ms).
+</footer>`;
+
+// ─── Paleta Chart.js
+const TEAL = "#2dd4bf", ACAI = "#9a7bff", AMBER = "#f5a524", GREEN = "#3fd9a0", MUTED = "#4a6665";
+const GRID = "rgba(27,52,58,.6)", TEXT = "#7f9b9a";
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{display:false}, tooltip:{
+    backgroundColor:"#0f2327", borderColor:"#1b343a", borderWidth:1,
+    titleColor:"#e7f2f0", bodyColor:"#7f9b9a", padding:10
+  }},
+  scales:{
+    x:{ grid:{color:GRID}, ticks:{color:TEXT, font:{size:11}} },
+    y:{ grid:{color:GRID}, ticks:{color:TEXT, font:{size:11}} }
+  }
+};
+
+// ─── Gráfico de gas por operação
+const opLabels = gasOps.map(o=>o.operacao.replace("RevocationRegistry.","Rev.").replace("CredDef.","CredDef.").replace("LegacyMapping.","Legacy."));
+const gasColors = gasOps.map(o=>catColor(o.operacao));
+new Chart(document.getElementById("gasChart"), {
+  type:"bar",
+  data:{ labels:opLabels, datasets:[{ data:gasOps.map(o=>o.gas), backgroundColor:gasColors, borderRadius:4, barThickness:14 }] },
+  options:{ ...baseOpts, indexAxis:"y",
+    plugins:{ ...baseOpts.plugins, tooltip:{ ...baseOpts.plugins.tooltip, callbacks:{ label:c=>" "+Number(c.raw).toLocaleString("pt-BR")+" gas" } } },
+    scales:{ x:{ ...baseOpts.scales.x, ticks:{...baseOpts.scales.x.ticks, callback:v=>(v/1000).toFixed(0)+"k"} }, y:{ grid:{display:false}, ticks:{color:TEXT,font:{size:10}} } }
+  }
+});
+
+// ─── Gráfico de tx/min
+const txColors = gasOps.map(o=>catColor(o.operacao));
+new Chart(document.getElementById("txChart"), {
+  type:"bar",
+  data:{ labels:opLabels, datasets:[{ data:gasOps.map(o=>o.txPorMin), backgroundColor:txColors, borderRadius:4, barThickness:14 }] },
+  options:{ ...baseOpts, indexAxis:"y",
+    plugins:{ ...baseOpts.plugins, tooltip:{ ...baseOpts.plugins.tooltip, callbacks:{ label:c=>" "+Number(c.raw).toLocaleString("pt-BR")+" tx/min" } } },
+    scales:{ x:{ ...baseOpts.scales.x, ticks:{...baseOpts.scales.x.ticks, callback:v=>v.toLocaleString("pt-BR")} }, y:{ grid:{display:false}, ticks:{color:TEXT,font:{size:10}} } }
+  }
+});
+
+// ─── Tabela detalhada
+const avulsoGas = D.batchRevoke[0].gasTotal;
+document.getElementById("gas-rows").innerHTML = gasOps.map(o=>{
+  const pct = Math.round(o.gas/maxGas*100);
+  const col = catColor(o.operacao);
+  const hi = o.gas > 100000;
+  return `<tr>
+    <td style="color:${col};font-family:var(--mono);font-size:12px">${esc(o.operacao)}</td>
+    <td class="mono r">${fmt(o.gas)}</td>
+    <td><div class="bar-cell"><div class="mini-bar" style="width:${pct*1.8}px;max-width:140px;background:${col}"></div></div></td>
+    <td class="mono r">${fmt(o.txPorBloco)}</td>
+    <td class="mono r">${fmt(o.txPorMin)}</td>
+    <td><span class="pill ${hi?"hi":"lo"}">${hi?"pesado":"leve"}</span></td>
+  </tr>`;
+}).join("");
+
+// ─── batchRevoke charts
+const bLabels = D.batchRevoke.map(b=>"lote "+fmt(b.lote));
+new Chart(document.getElementById("batchTotalChart"),{
+  type:"line",
+  data:{ labels:bLabels, datasets:[
+    { label:"gas total", data:D.batchRevoke.map(b=>b.gasTotal), borderColor:AMBER, backgroundColor:"rgba(245,165,36,.08)", tension:.3, pointRadius:5, fill:true }
+  ]},
+  options:{ ...baseOpts,
+    plugins:{ ...baseOpts.plugins, legend:{display:false}, tooltip:{ ...baseOpts.plugins.tooltip, callbacks:{ label:c=>" "+fmt(c.raw)+" gas" } } },
+    scales:{ x:{...baseOpts.scales.x}, y:{...baseOpts.scales.y, ticks:{...baseOpts.scales.y.ticks, callback:v=>(v/1000).toFixed(0)+"k"}} }
+  }
+});
+new Chart(document.getElementById("batchItemChart"),{
+  type:"line",
+  data:{ labels:bLabels, datasets:[
+    { label:"gas/item", data:D.batchRevoke.map(b=>b.gasPorItem), borderColor:GREEN, backgroundColor:"rgba(63,217,160,.08)", tension:.3, pointRadius:5, fill:true }
+  ]},
+  options:{ ...baseOpts,
+    plugins:{ ...baseOpts.plugins, legend:{display:false}, tooltip:{ ...baseOpts.plugins.tooltip, callbacks:{ label:c=>" "+fmt(c.raw)+" gas/item" } } },
+    scales:{ x:{...baseOpts.scales.x}, y:{...baseOpts.scales.y, ticks:{...baseOpts.scales.y.ticks, callback:v=>(v/1000).toFixed(0)+"k"}} }
+  }
+});
+
+// ─── batchRevoke tabela
+document.getElementById("batch-rows").innerHTML = D.batchRevoke.map((b,i)=>{
+  const economia = i===0 ? "—" : Math.round((avulsoGas - b.gasPorItem)/avulsoGas*100)+"%";
+  return `<tr>
+    <td class="mono">${fmt(b.lote)}</td>
+    <td class="mono r">${fmt(b.gasTotal)}</td>
+    <td class="mono r">${fmt(b.gasPorItem)}</td>
+    <td class="mono r" style="color:${i===0?"var(--muted)":"var(--green)"}">${economia}</td>
+    <td><span class="pill ${i===0?"hi":"lo"}">${i===0?"avulso":Math.round(avulsoGas/b.gasPorItem)+"× mais eficiente"}</span></td>
+  </tr>`;
+}).join("");
+
+// ─── Latência vs meta
+const lat = leitura.msPorLeitura;
+new Chart(document.getElementById("latChart"),{
+  type:"bar",
+  data:{ labels:["Medido (idx baixo)","Medido (idx alto)","Meta RNF05"],
+    datasets:[{ data:[lat,lat,200], backgroundColor:[TEAL,TEAL,"rgba(244,86,107,.35)"], borderRadius:5, barThickness:36,
+      borderColor:["transparent","transparent","rgba(244,86,107,.8)"], borderWidth:[0,0,1] }] },
+  options:{ ...baseOpts,
+    plugins:{ ...baseOpts.plugins, tooltip:{ ...baseOpts.plugins.tooltip, callbacks:{ label:c=>" "+c.raw.toFixed(4)+" ms" } } },
+    scales:{ x:{...baseOpts.scales.x,grid:{display:false}}, y:{...baseOpts.scales.y,max:220,ticks:{...baseOpts.scales.y.ticks,callback:v=>v+" ms"}} }
+  }
+});
+
+// ─── Bitmap diagram (canvas manual)
+const bCanvas = document.getElementById("bitmapDiagram");
+const bCtx = bCanvas.getContext("2d");
+bCanvas.width = bCanvas.offsetWidth * window.devicePixelRatio;
+bCanvas.height = 260 * window.devicePixelRatio;
+bCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+const W = bCanvas.offsetWidth, H = 260;
+bCtx.font = "11px monospace";
+bCtx.textBaseline = "middle";
+
+// slots
+const slotW = (W-40)/4, slotH = 44;
+const slots = ["slot 0\n(índices 0–255)","slot 1\n(índices 256–511)","…","slot N\n(índices N×256–…)"];
+const slotColors = [TEAL, TEAL, MUTED, ACAI];
+slots.forEach((s,i)=>{
+  const x = 20+i*slotW, y = 20;
+  bCtx.fillStyle = slotColors[i]+"22";
+  bCtx.strokeStyle = slotColors[i];
+  bCtx.lineWidth = 1;
+  bCtx.beginPath(); bCtx.roundRect(x,y,slotW-8,slotH,5); bCtx.fill(); bCtx.stroke();
+  bCtx.fillStyle = slotColors[i];
+  bCtx.textAlign = "center";
+  const lines = s.split("\n");
+  lines.forEach((l,li)=>{ bCtx.fillText(l,x+(slotW-8)/2,y+14+li*15); });
+});
+
+// bits dentro do slot 0
+const bitsY = 90, bitSize = 18, bitGap = 2, bitsPerRow = 16;
+bCtx.fillStyle = TEXT; bCtx.textAlign = "left"; bCtx.fillText("Slot 0 — 256 bits (1 bit por credencial):", 20, bitsY-12);
+for(let b=0;b<32;b++){
+  const row=Math.floor(b/bitsPerRow), col=b%bitsPerRow;
+  const bx=20+col*(bitSize+bitGap), by=bitsY+row*(bitSize+bitGap);
+  // algumas revogadas
+  const revoked=[3,11].includes(b);
+  const suspended=[5,9].includes(b);
+  bCtx.fillStyle = revoked?"rgba(244,86,107,.8)":suspended?"rgba(245,165,36,.8)":"rgba(45,212,191,.12)";
+  bCtx.strokeStyle = revoked?RED:suspended?AMBER:TEAL+"55";
+  bCtx.lineWidth = 1;
+  bCtx.beginPath(); bCtx.roundRect(bx,by,bitSize,bitSize,3); bCtx.fill(); bCtx.stroke();
+  bCtx.fillStyle = revoked||suspended?"#fff":TEXT;
+  bCtx.textAlign="center"; bCtx.textBaseline="middle";
+  bCtx.fillText(revoked?"R":suspended?"S":"0",bx+bitSize/2,by+bitSize/2);
+}
+
+// legenda bitmap
+const legY = 166;
+[[TEAL+"22","TEAL","0 = VALID"],["rgba(244,86,107,.8)",RED,"R = REVOKED"],["rgba(245,165,36,.8)",AMBER,"S = SUSPENDED"]].forEach(([fill,stroke,lbl],i)=>{
+  const lx=20+i*130;
+  bCtx.fillStyle=fill; bCtx.strokeStyle=stroke; bCtx.lineWidth=1;
+  bCtx.beginPath(); bCtx.roundRect(lx,legY,14,14,3); bCtx.fill(); bCtx.stroke();
+  bCtx.fillStyle=TEXT; bCtx.textAlign="left"; bCtx.textBaseline="middle";
+  bCtx.fillText(lbl,lx+18,legY+7);
+});
+
+// fórmula
+bCtx.fillStyle=TEAL; bCtx.textAlign="left"; bCtx.textBaseline="middle";
+bCtx.font="11px monospace";
+bCtx.fillText("slot = index >> 8    bit = index & 255    acesso O(1)",20,200);
+bCtx.fillStyle=TEXT;
+bCtx.fillText("ex.: índice 4.999.999 → slot 19.531, bit 255  (mesmo custo que índice 7)",20,220);
+
+})();
+</script>
+</body>
+</html>

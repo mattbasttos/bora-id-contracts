@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>Jornada Bora.ID</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE work — jornada para apresentar ao sócio, à SEMOB e no DIBB
+   IDEA uma linha de ônibus de Belém: cada etapa é uma parada, a passageira percorre a linha
+   PICTURE o traçado da linha com as 8 paradas e, por cima, a curva de emoção da Dona Raimunda
+   COLOUR branco, tinta #17211f, roxo-açaí #4a1f5c (marca), verde de embarque #17784f, azul-rio #1e5d86 (blockchain), vermelho #b02e26 (dor)
+   TYPE Atkinson Hyperlegible (feita para baixa visão — o público idoso) em display e texto
+   LAYOUT título e conclusão no topo, a linha em largura total; abaixo, paradas em linhas; no celular a linha fica vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121715);--ink:light-dark(#17211f,#e8eeeb);--mut:light-dark(#56645f,#9fb0aa);--line:light-dark(#d9e0dc,#2c3633);--acai:light-dark(#4a1f5c,#c9a2d9);--acai-t:light-dark(#f2eaf5,#2a1d30);--ok:light-dark(#17784f,#5fd3a0);--rio:light-dark(#1e5d86,#7fb6dc);--rio-t:light-dark(#e6eff6,#18262f);--no:light-dark(#b02e26,#f08a82);--no-t:light-dark(#fbe7e5,#341a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;max-width:20ch}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--mut)}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.personas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.per{background:var(--acai-t);border-radius:14px;padding:14px 16px}
+.per b{display:block;color:var(--acai);font-size:17px}
+.per span{color:var(--mut);font-size:14px}
+.fig{position:relative;height:430px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--mut);font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.stop{display:grid;grid-template-columns:72px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.stop .n{font-size:40px;font-weight:700;line-height:1;color:var(--acai)}
+.stop .n small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:6px}
+.col h4{margin:0 0 4px;font-size:14px;color:var(--mut);font-weight:400}
+.col p{font-size:15px;margin:0 0 10px}
+.chain{background:var(--rio-t);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.chain h4{color:var(--rio)}
+.chain code{font-size:13px;overflow-wrap:anywhere;color:var(--rio)}
+.pain{color:var(--no)}
+.opp{color:var(--ok)}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--acai-t);color:var(--acai);margin-top:4px}
+.actors{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.lane{list-style:none;padding:0;margin:14px 0 0;border-left:3px solid var(--line)}
+.lane li{position:relative;padding:0 0 14px 22px}
+.lane li::before{content:"";position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--acai)}
+.lane li.c::before{border-color:var(--rio)}
+.lane b{display:block}
+.lane span{color:var(--mut);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:400;color:var(--mut)}
+td:first-child{font-weight:700;white-space:nowrap}
+.moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mom{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.mom b{color:var(--acai)}
+.foot{color:var(--mut);font-size:14px}
+@media(max-width:900px){.head{grid-template-columns:1fr}.stop{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr)}.stop .col.c3{grid-column:2/-1}.moments{grid-template-columns:1fr}}
+@media(max-width:640px){.actors,.personas{grid-template-columns:1fr}.stop{grid-template-columns:44px minmax(0,1fr)}.stop .col{grid-column:2/-1}.stop .n{font-size:30px}.fig{height:760px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:400}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>A jornada da passageira do pedido ao embarque</h1>
+      <p class="lead">Dona Raimunda pede a gratuidade uma vez, pelo celular, e embarca em menos de dois segundos em ônibus, BRT ou barca — sem mostrar o RG e sem que o nome ou o CPF dela cheguem à blockchain ou ao validador.</p>
+    </div>
+    <div class="personas">
+      <div class="per"><b>Raimunda, 68 anos</b><span>Aposentada no Guamá. Usa ônibus e a barca para Icoaraci. Celular simples, letra grande.</span></div>
+      <div class="per"><b>João, 19 anos</b><span>Estudante da UFPA. Usa BRT todo dia. Meia-passagem enquanto a matrícula estiver ativa.</span></div>
+    </div>
+  </div>
+  <div class="fig" id="fig" role="img" aria-label="Linha da jornada com oito paradas e a curva de emoção da passageira"></div>
+  <div class="legend"><span><i style="background:var(--acai)"></i>Emoção da passageira em cada parada</span><span><i style="background:var(--rio)"></i>Parada com registro na blockchain</span><span><i style="background:var(--no)"></i>Momento de risco ou dor</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Parada a parada</h2>
+  <p class="lead">O que a passageira faz e vê, o que acontece por trás, e onde a experiência pode falhar. A etiqueta indica a etapa correspondente na demonstração.</p>
+  <div id="stops"></div>
+</div></section>
+
+<section class="band" style="background:var(--acai-t)"><div class="wrap">
+  <h2>Os outros dois lados do triângulo</h2>
+  <p class="lead">A jornada da passageira só fecha porque o emissor e a operadora fazem a parte deles. Pontos azuis gravam algo na blockchain.</p>
+  <div class="actors">
+    <div><h3>Emissor (autoridade de mobilidade ou consórcio)</h3><ul class="lane" id="lane-em"></ul></div>
+    <div><h3>Operadora e validador do veículo</h3><ul class="lane" id="lane-va"></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Três momentos que decidem a adoção</h2>
+  <div class="moments" style="margin-top:14px">
+    <div class="mom"><b>O primeiro embarque</b><p>Se o QR não passar de primeira na catraca, a confiança cai. A decisão em menos de 200 ms e o veredito grande na tela do validador existem para isso.</p></div>
+    <div class="mom"><b>A barca sem sinal</b><p>A travessia para Icoaraci perde internet. O validador decide pelo último snapshot e envia o subsídio quando a conexão volta.</p></div>
+    <div class="mom"><b>O celular perdido</b><p>O emissor revoga em segundos e ninguém usa a credencial. O ponto fraco hoje é recuperar a carteira: precisa de atendimento presencial.</p></div>
+  </div>
+  <h2 style="margin-top:36px">O que muda em relação a hoje</h2>
+  <div class="scroll" style="margin-top:10px"><table class="stack">
+    <thead><tr><th>Quem</th><th>Hoje</th><th>Com Bora.ID</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+  <p class="foot" style="margin-top:22px">Personas e cenário ilustrativos. Etapas, tempos e registros correspondem à demonstração em funcionamento (rede local, 10 contratos, teste ponta a ponta com 19 verificações aprovadas).</p>
+</div></section>
+
+<script>
+{
+const S=[
+ {t:"Descobre o serviço",d:"Hoje mostra o RG ao motorista ou fica na fila do posto para a carteira de idoso. Ouve falar do Bora.ID no terminal ou no CRAS.",tela:"Fora do app",chain:null,dor:"Desconfiança de cadastro digital e medo de perder a gratuidade.",opp:"Cadastro assistido no posto e em CRAS, com alguém ao lado.",e:2,app:null},
+ {t:"Cria a carteira",d:"Toca em “Criar minha carteira”. Em poucos segundos aparece “Carteira criada”.",tela:"Celular › tela inicial",chain:"O celular gera a chave dela e registra o DID: DidRegistry.createDid. Só o identificador e um hash vão para a rede.",dor:"Termos como “DID” e “chave” assustam.",opp:"Linguagem de carteira e cartão, nunca de blockchain.",e:3,app:1},
+ {t:"Pede a gratuidade",d:"Escolhe Gratuidade, preenche nome, CPF e data de nascimento e envia.",tela:"Celular › Pedir credencial",chain:null,dor:"Digitar CPF e data no celular é difícil para parte do público.",opp:"Leitura do RG pela câmera e preenchimento automático.",e:3,app:2},
+ {t:"Espera a análise",d:"Vê “Aguardando a análise do emissor”. O emissor confere a regra de 65 anos e aprova.",tela:"Painel do emissor",chain:"O emissor reserva o índice da credencial na lista de revogação: RevocationRegistry.reserveIndex. Assina a credencial fora da rede e descarta os dados pessoais.",dor:"Sem prazo visível, a espera gera ansiedade.",opp:"Mostrar prazo e avisar por notificação.",e:2.5,app:3},
+ {t:"Recebe a credencial",d:"O cartão roxo “Gratuidade · Pessoa idosa” aparece na carteira, com validade e situação “válida”.",tela:"Celular › Minhas credenciais",chain:"A carteira confere a assinatura do emissor e lê a situação direto da rede: RevocationRegistry.getStatus.",dor:null,opp:"Momento de alívio: reforçar que os dados ficam só no celular.",e:4.5,app:3},
+ {t:"Embarca no ônibus",d:"Toca em Apresentar e aproxima do validador. O validador mostra “Embarque liberado” e só vê “idoso · gratuidade”.",tela:"Celular › Apresentar · Validador",chain:"O validador confere emissor, dono do DID e revogação em menos de 200 ms e registra o subsídio do dia: SubsidyManager.recordValidation.",dor:"Fila andando atrás dela.",opp:"Embarque mais rápido que mostrar documento.",e:5,app:5},
+ {t:"Pega a barca sem sinal",d:"Na travessia o validador está sem internet e libera do mesmo jeito. Na segunda viagem do dia, não há subsídio duplicado.",tela:"Validador › Sem internet",chain:"Decisão pelo snapshot local; o subsídio entra na fila e vai para a rede na sincronização.",dor:null,opp:"Funciona onde o sinal falha — barcas e ilhas.",e:4.5,app:5},
+ {t:"Perde o celular",d:"Pede o bloqueio. O emissor revoga e qualquer tentativa de uso é negada. Com o celular novo, faz um novo pedido.",tela:"Painel do emissor › Revogar",chain:"RevocationRegistry.revoke, registro em AuditLog e novo snapshot para os validadores.",dor:"Refazer o cadastro do zero.",opp:"Recuperação de carteira com verificação presencial rápida.",e:2,app:6}
+];
+const EM=[["Recebe o pedido","Dados pessoais ficam só no sistema do emissor",0],["Confere a regra","65+ para gratuidade, matrícula ativa para meia-passagem",0],["Aprova e emite","Reserva o índice e assina a credencial",1],["Descarta os dados","Mantém só um resumo mascarado (LGPD)",0],["Suspende ou revoga","Perda de celular, fraude ou fim do vínculo",1]];
+const VA=[["Sincroniza","Baixa as chaves dos emissores e o snapshot da lista",1],["Lê o QR","Desafio novo a cada embarque: print não funciona",0],["Decide","Menos de 200 ms, com ou sem internet",0],["Registra o subsídio","Um por passageiro por dia, por programa",1],["Recebe o repasse","Liquidação por operadora e modal",1]];
+const CMP=[["Passageira","Mostra o RG, explica, às vezes discute com o motorista","Aproxima o celular; ninguém vê nome nem CPF"],["Emissor","Cadastros repetidos em cada sistema e cartão","Emite uma vez; a credencial vale em todo modal"],["Operadora","Gratuidade contada à mão, difícil de provar","Cada embarque subsidiado é um registro auditável"],["Prefeitura","Paga subsídio sem rastreabilidade","Repasse por operadora e modal, sem dados pessoais"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const code=s=>esc(s).replace(/(\w+Registry\.\w+|SubsidyManager\.\w+|AuditLog)/g,"<code>$1</code>");
+document.getElementById("stops").innerHTML=S.map((s,i)=>`<div class="stop"><div class="n">${i+1}<small>${esc(s.tela)}</small></div>
+ <div class="col"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p>${s.app?`<span class="tag">Etapa ${s.app} da demonstração</span>`:""}</div>
+ <div class="col">${s.chain?`<div class="chain"><h4>Na blockchain</h4><p style="margin:0">${code(s.chain)}</p></div>`:`<h4>Na blockchain</h4><p>Nada é gravado nesta parada.</p>`}</div>
+ <div class="col c3">${s.dor?`<h4>Risco</h4><p class="pain">${esc(s.dor)}</p>`:""}<h4>Oportunidade</h4><p class="opp">${esc(s.opp)}</p></div></div>`).join("");
+const lane=(id,a)=>document.getElementById(id).innerHTML=a.map(([b,s,c])=>`<li class="${c?"c":""}"><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join("");
+lane("lane-em",EM);lane("lane-va",VA);
+document.getElementById("cmp").innerHTML=CMP.map(r=>`<tr><td data-l="Quem">${esc(r[0])}</td><td data-l="Hoje">${esc(r[1])}</td><td data-l="Com Bora.ID">${esc(r[2])}</td></tr>`).join("");
+
+const fig=document.getElementById("fig");
+const draw=()=>{
+ const W=fig.clientWidth,H=fig.clientHeight,n=S.length,vert=W<640;
+ let out="";
+ if(!vert){
+  const L=40,R=40,top=40,lineY=H-150,emoH=lineY-top-60;
+  const x=i=>L+(W-L-R)*i/(n-1),ey=e=>top+emoH*(1-(e-1)/4);
+  out+=`<text x="${L}" y="${top-14}" font-size="14" fill="var(--mut)">mais tranquila</text><text x="${L}" y="${top+emoH+28}" font-size="14" fill="var(--mut)">mais preocupada</text>`;
+  out+=`<line x1="${L}" x2="${W-R}" y1="${top+emoH/2}" y2="${top+emoH/2}" stroke="var(--line)" stroke-dasharray="4 6"/>`;
+  let d=`M${x(0)},${ey(S[0].e)}`;for(let i=1;i<n;i++){const mx=(x(i-1)+x(i))/2;d+=` C${mx},${ey(S[i-1].e)} ${mx},${ey(S[i].e)} ${x(i)},${ey(S[i].e)}`}
+  out+=`<path d="${d}" fill="none" stroke="var(--acai)" stroke-width="4" stroke-linecap="round"/>`;
+  out+=`<rect x="${L-14}" y="${lineY-9}" width="${W-L-R+28}" height="18" rx="9" fill="var(--acai)"/>`;
+  S.forEach((s,i)=>{const X=x(i),bad=s.e<=2.5;
+   out+=`<line x1="${X}" x2="${X}" y1="${ey(s.e)+8}" y2="${lineY-12}" stroke="var(--line)"/>`;
+   out+=`<circle cx="${X}" cy="${ey(s.e)}" r="7" fill="${bad?"var(--no)":"var(--acai)"}"/>`;
+   out+=`<circle cx="${X}" cy="${lineY}" r="15" fill="var(--bg)" stroke="${s.chain?"var(--rio)":"var(--acai)"}" stroke-width="5"/>`;
+   out+=`<text x="${X}" y="${lineY+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${i+1}</text>`;
+   const words=s.t.split(" "),half=Math.ceil(words.length/2),l1=words.slice(0,half).join(" "),l2=words.slice(half).join(" ");
+   const anc=i===0?"start":i===n-1?"end":"middle",tx=i===0?X-14:i===n-1?X+14:X;
+   out+=`<text x="${tx}" y="${lineY+44}" text-anchor="${anc}" font-size="15" font-weight="700" fill="var(--ink)">${esc(l1)}</text><text x="${tx}" y="${lineY+63}" text-anchor="${anc}" font-size="15" font-weight="700" fill="var(--ink)">${esc(l2)}</text>`;
+   if(s.chain)out+=`<text x="${tx}" y="${lineY+86}" text-anchor="${anc}" font-size="13" fill="var(--rio)">grava na rede</text>`;
+  });
+  const pk=5;out+=`<text x="${x(pk)}" y="${ey(S[pk].e)-18}" text-anchor="middle" font-size="14" fill="var(--ok)" font-weight="700">embarque em menos de 2 s</text>`;
+ }else{
+  const T=34,B=30,lineX=40,emoL=W*0.68,emoW=W-emoL-16;
+  const y=i=>T+(H-T-B)*i/(n-1),ex=e=>emoL+emoW*(e-1)/4;
+  out+=`<rect x="${lineX-9}" y="${T-14}" width="18" height="${H-T-B+28}" rx="9" fill="var(--acai)"/>`;
+  let d=`M${ex(S[0].e)},${y(0)}`;for(let i=1;i<n;i++){const my=(y(i-1)+y(i))/2;d+=` C${ex(S[i-1].e)},${my} ${ex(S[i].e)},${my} ${ex(S[i].e)},${y(i)}`}
+  out+=`<line x1="${emoL+emoW/2}" x2="${emoL+emoW/2}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="4 6"/><path d="${d}" fill="none" stroke="var(--acai)" stroke-width="4"/>`;
+  S.forEach((s,i)=>{const Y=y(i);
+   out+=`<circle cx="${lineX}" cy="${Y}" r="15" fill="var(--bg)" stroke="${s.chain?"var(--rio)":"var(--acai)"}" stroke-width="5"/><text x="${lineX}" y="${Y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${i+1}</text>`;
+   out+=`<text x="${lineX+28}" y="${Y-2}" font-size="15" font-weight="700" fill="var(--ink)">${esc(s.t)}</text>`;
+   if(s.chain)out+=`<text x="${lineX+28}" y="${Y+17}" font-size="13" fill="var(--rio)">grava na rede</text>`;
+   out+=`<circle cx="${ex(s.e)}" cy="${Y}" r="7" fill="${s.e<=2.5?"var(--no)":"var(--acai)"}"/>`;
+  });
+  out+=`<text x="${emoL}" y="${T-16}" font-size="13" fill="var(--mut)">pior</text><text x="${W-16}" y="${T-16}" text-anchor="end" font-size="13" fill="var(--mut)">melhor</text>`;
+ }
+ fig.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${out}</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+</script>
+
+</body></html>
